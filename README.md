@@ -261,6 +261,12 @@ Run `bitwrap -synthesize examples/erc20.btw` and you get Go source for `Transfer
 
 There is no hand-written gnark code in this repo — `prover/circuits.go` is 70 lines of registration glue, and every circuit type lives in `prover/*_gen.go`. A `make gen-circuits && git diff --exit-code` check in CI catches stale generated output.
 
+## Contributing
+
+We don't merge outside code, so pull requests won't be merged as-is.
+Feature requests and bug reports are welcome: please open an
+[issue](https://github.com/stackdump/bitwrap-io/issues).
+
 ## License
 
 MIT
