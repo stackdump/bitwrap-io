@@ -19,6 +19,10 @@ This page is the index. Each app below serves its own llms.txt with the details.
   Docs: [llms.txt](https://ontology.bitwrap.io/llms.txt). SPARQL: https://ontology.bitwrap.io/sparql.
   MCP (Streamable HTTP, no auth, read-only): https://ontology.bitwrap.io/mcp.
 - [dj](https://dj.bitwrap.io/): read-only listing of auto-generated and performed DJ sets, CC BY 4.0.
+- [windwheel](https://windwheel.bitwrap.io/): a linear tonewheel toy. A magnet moving through a
+  patterned coil induces an EMF that plays the winding; draw turns on a hoop, type a note
+  sequence, spin the magnets. Rust + WASM + AudioWorklet. Source (MIT):
+  https://github.com/stackdump/windwheel-bitwrap-io.
 - [djrust](https://github.com/stackdump/djrust): the audio engine as one Rust crate (generator,
   wave engine, DJ decks); no_std core, same samples in the browser, Android, iOS and desktop. MIT.
 
