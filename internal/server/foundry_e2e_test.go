@@ -446,6 +446,14 @@ func buildFunctionSigs(schema *metamodel.Schema) map[string]actionSig {
 		for _, p := range params {
 			types = append(types, p.solType)
 			args = append(args, actionTestArg(action.ID, p.name, p.solType))
+			// burn is sent by account0, which holds the tokens after
+			// transferFrom. When the model ties from to the sender or to the
+			// token's owner (ERC-20 from == caller, ERC-721 owners[tokenId] ==
+			// from), from is account0 too.
+			if p.name == "from" && (action.ID == "burn" || action.ID == "burnBatch") &&
+				(strings.Contains(action.Guard, "from == caller") || strings.Contains(action.Guard, "owners[tokenId] == from")) {
+				args[len(args)-1] = anvilAccount0
+			}
 		}
 		sig := fmt.Sprintf("%s(%s)", action.ID, strings.Join(types, ","))
 		sigs[action.ID] = actionSig{signature: sig, args: args}
@@ -604,6 +612,8 @@ func defaultTestArg(name, typ string) string {
 			return "100"
 		case "schedule":
 			return "0" // unused struct placeholder
+		case "current":
+			return "0" // ERC-20 approve pins current to the stored allowance, zero at first
 		default:
 			return "1"
 		}

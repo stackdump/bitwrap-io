@@ -49,8 +49,9 @@ func NewVote(name string) *Vote {
 	// Arcs
 	// castVote -> tallies (increment vote count for chosen option)
 	schema.AddArc(metamodel.Arc{Source: "castVote", Target: "tallies", Keys: []string{"choice"}, Value: "weight"})
-	// castVote -> nullifiers (mark nullifier as used — weight=1 means "set to 1/true")
-	schema.AddArc(metamodel.Arc{Source: "castVote", Target: "nullifiers", Keys: []string{"nullifier"}, Value: "weight"})
+	// castVote -> nullifiers (mark nullifier as used). nullifiers is a bool
+	// map, so the arc writes true; the uint weight goes to tallies only.
+	schema.AddArc(metamodel.Arc{Source: "castVote", Target: "nullifiers", Keys: []string{"nullifier"}, Value: "true"})
 	// registrySlots token flow: registerVoter produces one, castVote consumes
 	// one. rt.Enabled("castVote") returns false when slots are exhausted —
 	// this is what the handler will check, replacing the phase-1 event-count

@@ -155,8 +155,10 @@ func (g *testGenerator) generateActionTest(action metamodel.Action) string {
 	if g.needsMintSetup(funcName) && g.hasAction("mint") && !strings.HasPrefix(g.schema.Version, "ERC-05725:") {
 		b.WriteString("        // Setup: mint tokens first (as owner)\n")
 		b.WriteString(fmt.Sprintf("        %s\n", g.mintSetupCall()))
-		// For transferFrom, also need approve setup
-		if funcName == "transferFrom" && g.hasAction("approve") {
+		// For transferFrom, also need approve setup — only for an allowance
+		// (ERC-20 approve(owner, spender, ...)). An ERC-721 transferFrom test
+		// calls as the owner, and approving the owner reverts.
+		if funcName == "transferFrom" && g.hasAction("approve") && g.approveTakesSpender() {
 			b.WriteString("        // Setup: approve alice's tokens for spending\n")
 			b.WriteString("        vm.prank(alice);\n")
 			b.WriteString(fmt.Sprintf("        %s\n", g.approveSetupCall()))
@@ -373,6 +375,10 @@ func (g *testGenerator) testValueForParam(name, typ string) string {
 			return "1000"
 		case "schedule":
 			return "0"
+		case "current":
+			// ERC-20 approve pins current to the stored allowance, which
+			// starts at zero.
+			return "0"
 		default:
 			return "100"
 		}
@@ -435,10 +441,10 @@ func (g *testGenerator) collectFunctionParams(action metamodel.Action) map[strin
 	for _, arc := range g.schema.InputArcs(action.ID) {
 		if arc.Value == "" {
 			inputKey := arc.Source + "|" + strings.Join(arc.Keys, ",")
+			state := g.schema.StateByID(arc.Source)
 			if outputTargets[inputKey] {
 				continue // read arc — codegen skips the decrement, no "amount" needed
 			}
-			state := g.schema.StateByID(arc.Source)
 			if state != nil && isMapType(state.Type) && g.isNumericState(state) {
 				needsAmount = true
 			}
@@ -596,6 +602,17 @@ func (g *testGenerator) mintSetupCall() string {
 		return fmt.Sprintf("token.mint(%s);", strings.Join(parts, ", "))
 	}
 	return "token.mint(alice, 1000);"
+}
+
+// approveSetupCall's allowance form: approve names a spender.
+func (g *testGenerator) approveTakesSpender() bool {
+	for _, action := range g.schema.Actions {
+		if action.ID == "approve" {
+			_, ok := g.collectFunctionParams(action)["spender"]
+			return ok
+		}
+	}
+	return false
 }
 
 // approveSetupCall returns the Solidity call to approve tokens for transferFrom setup.

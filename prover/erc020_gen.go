@@ -23,7 +23,7 @@ type TransferCircuit struct {
 }
 
 func (c *TransferCircuit) Define(api frontend.API) error {
-	// Range checks from Action.Guard "balances[from] >= amount && to != address(0)"
+	// Range checks from Action.Guard "from == caller && balances[from] >= amount && to != address(0)"
 	diff := api.Sub(c.BalanceFrom, c.Amount)
 	api.ToBinary(diff, 64)
 
@@ -166,7 +166,7 @@ type BurnCircuit struct {
 }
 
 func (c *BurnCircuit) Define(api frontend.API) error {
-	// Range checks derived from Action.Guard "balances[from] >= amount"
+	// Range checks derived from Action.Guard "from == caller && balances[from] >= amount"
 	diff := api.Sub(c.BalanceFrom, c.Amount)
 	api.ToBinary(diff, 64)
 

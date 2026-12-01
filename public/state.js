@@ -117,7 +117,10 @@ export class State {
 
       // Skip read arcs (input+output to same keyed state)
       const inputKey = arc.source + '|' + (arc.keys || []).join(',');
-      if (outputTargets.has(inputKey) && this._isMapType(place.schema)) {
+      // An input that names its own value on a numeric slot is not a read:
+      // both arcs apply (ERC-20 approve takes the pinned current allowance
+      // out and puts the new one in), as in Go and the generated contract.
+      if (outputTargets.has(inputKey) && this._isMapType(place.schema) && !(this._isNumericMap(place.schema) && arc.value)) {
         continue;
       }
 
@@ -171,6 +174,17 @@ export class State {
   }
 
   // --- Private helpers ---
+
+  _isNumericMap(schema) {
+    let t = String(schema || '');
+    if (!t.startsWith('map[')) return false;
+    while (t.startsWith('map[')) {
+      const i = t.indexOf(']');
+      if (i < 0) return false;
+      t = t.slice(i + 1);
+    }
+    return t.includes('uint256') && !t.includes('VestingSchedule');
+  }
 
   _arcWeight(arc, bindings) {
     const v = arc.value;

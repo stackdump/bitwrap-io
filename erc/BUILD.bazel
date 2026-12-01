@@ -1,4 +1,4 @@
-load("@io_bazel_rules_go//go:def.bzl", "go_library")
+load("@io_bazel_rules_go//go:def.bzl", "go_library", "go_test")
 
 go_library(
     name = "erc",
@@ -17,5 +17,15 @@ go_library(
     deps = [
         "//arc",
         "//internal/metamodel",
+    ],
+)
+
+go_test(
+    name = "erc_test",
+    srcs = ["erc_models_test.go"],
+    embed = [":erc"],
+    deps = [
+        "//internal/metamodel",
+        "//internal/metamodel/guard",
     ],
 )
