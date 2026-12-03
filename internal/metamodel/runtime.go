@@ -2,6 +2,7 @@ package metamodel
 
 import (
 	"fmt"
+	"strings"
 )
 
 // GuardFunc is a function that can be called from guard expressions.
@@ -215,7 +216,7 @@ func (r *Runtime) applyArcs(actionID string, bindings Bindings) {
 		for _, k := range arc.Keys {
 			inputKey += "|" + k
 		}
-		if outputTargets[inputKey] && st.IsData() {
+		if outputTargets[inputKey] && st.IsData() && !(numericMap(st.Type) && arc.Value != "") {
 			continue
 		}
 
@@ -266,6 +267,24 @@ func (r *Runtime) arcWeight(arc Arc, bindings Bindings) int {
 	}
 	// Look up in bindings
 	return int(bindings.GetInt64(v))
+}
+
+// numericMap reports whether a map type's innermost value is a uint256. An
+// input arc that names its own value on a numeric slot is not a read even
+// when an output writes the same slot: both apply (ERC-20 approve), as in the
+// generated contract.
+func numericMap(typ string) bool {
+	if !strings.HasPrefix(typ, "map[") {
+		return false
+	}
+	for strings.HasPrefix(typ, "map[") {
+		i := strings.Index(typ, "]")
+		if i < 0 {
+			return false
+		}
+		typ = typ[i+1:]
+	}
+	return strings.Contains(typ, "uint256") && !strings.Contains(typ, "VestingSchedule")
 }
 
 func isNumericLiteral(s string) bool {

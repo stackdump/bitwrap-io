@@ -21,8 +21,11 @@ func NewERC01155(name string) *ERC01155 {
 	schema.AddAction(metamodel.Action{ID: "safeTransferFrom", Guard: "balances[id][from] >= amount && (caller == from || operators[from][caller])", EventID: "TransferSingle"})
 	schema.AddAction(metamodel.Action{ID: "safeBatchTransferFrom", Guard: "caller == from || operators[from][caller]", EventID: "TransferBatch"})
 	schema.AddAction(metamodel.Action{ID: "setApprovalForAll", EventID: "ApprovalForAll"})
-	schema.AddAction(metamodel.Action{ID: "mint", EventID: "Mint"})
-	schema.AddAction(metamodel.Action{ID: "mintBatch", EventID: "MintBatch"})
+	// Minting is privileged, as ERC-20's is (Roles minter; onlyOwner in the
+	// generated contract). EIP-1155 leaves minting to the implementation;
+	// OpenZeppelin's presets gate it with MINTER_ROLE.
+	schema.AddAction(metamodel.Action{ID: "mint", EventID: "Mint", Roles: []string{"minter"}})
+	schema.AddAction(metamodel.Action{ID: "mintBatch", EventID: "MintBatch", Roles: []string{"minter"}})
 	schema.AddAction(metamodel.Action{ID: "burn", Guard: "balances[id][from] >= amount && (caller == from || operators[from][caller])", EventID: "Burn"})
 	schema.AddAction(metamodel.Action{ID: "burnBatch", Guard: "caller == from || operators[from][caller]", EventID: "BurnBatch"})
 
@@ -30,7 +33,8 @@ func NewERC01155(name string) *ERC01155 {
 	schema.AddArc(metamodel.Arc{Source: "safeTransferFrom", Target: "balances", Keys: []string{"id", "to"}})
 	schema.AddArc(metamodel.Arc{Source: "balances", Target: "safeBatchTransferFrom", Keys: []string{"id", "from"}})
 	schema.AddArc(metamodel.Arc{Source: "safeBatchTransferFrom", Target: "balances", Keys: []string{"id", "to"}})
-	schema.AddArc(metamodel.Arc{Source: "setApprovalForAll", Target: "operators", Keys: []string{"owner", "operator"}, Value: "isApproved"})
+	// The owner is the caller (EIP-1155: approval "to manage all of the caller's tokens").
+	schema.AddArc(metamodel.Arc{Source: "setApprovalForAll", Target: "operators", Keys: []string{"caller", "operator"}, Value: "isApproved"})
 	schema.AddArc(metamodel.Arc{Source: "mint", Target: "balances", Keys: []string{"id", "to"}})
 	schema.AddArc(metamodel.Arc{Source: "mintBatch", Target: "balances", Keys: []string{"id", "to"}})
 	schema.AddArc(metamodel.Arc{Source: "balances", Target: "burn", Keys: []string{"id", "from"}})

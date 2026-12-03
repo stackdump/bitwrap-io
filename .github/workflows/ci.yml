@@ -156,7 +156,9 @@ jobs:
           echo "All JS files pass syntax check"
 
   playwright:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.59 cannot
+    # install chromium ("does not support chromium on ubuntu26.04-x64").
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
 

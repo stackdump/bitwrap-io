@@ -268,6 +268,7 @@ func isPrivilegedAction(actionID string) bool {
 	privileged := map[string]bool{
 		// Minting creates new supply - should be admin only
 		"mint":      true,
+		"mintBatch": true,
 		"tokenMint": true,
 		// Vault yield comes from external source - admin adds it
 		"vaultHarvest": true,
@@ -690,6 +691,12 @@ func containsWord(code, word string) bool {
 	}
 }
 
+// IsNumericMap reports whether a map type's innermost value is a uint256
+// (balances, allowances), as opposed to an address, bool or struct slot.
+func IsNumericMap(mapType string) bool {
+	return strings.Contains(getMapValueType(mapType), "uint256") && !strings.Contains(getMapValueType(mapType), "VestingSchedule")
+}
+
 // isLiteralValue returns true for values that are Solidity literals, not parameter names
 func isLiteralValue(v string) bool {
 	if v == "true" || v == "false" {
@@ -784,9 +791,12 @@ func (g *generator) generateArcOperations(actionID string) (inputs []string, out
 			continue
 		}
 
-		// Check if this is a read arc (same state+keys appears as output for this action)
+		// Check if this is a read arc (same state+keys appears as output for this action).
+		// An input that names its own value on a numeric slot is not a read:
+		// both arcs apply. ERC-20 approve takes the pinned current allowance
+		// out and puts the new one in, which is a set, not an add.
 		inputKey := arc.Source + "|" + strings.Join(arc.Keys, ",")
-		if outputTargets[inputKey] && isMapType(state.Type) {
+		if outputTargets[inputKey] && isMapType(state.Type) && !(IsNumericMap(state.Type) && arc.Value != "") {
 			// Read arc — the output arc handles the write. Skip the input decrement.
 			continue
 		}
@@ -810,6 +820,11 @@ func (g *generator) generateArcOperations(actionID string) (inputs []string, out
 			} else if strings.Contains(valueType, "uint256") {
 				// Decrement for numeric maps
 				inputs = append(inputs, fmt.Sprintf("%s -= %s;", accessor, value))
+			} else if valueType == "address" || valueType == "bool" {
+				// An input arc on an address or bool map clears the slot
+				// (ERC-721: burn clears the owner, transfer and burn clear
+				// the approval).
+				inputs = append(inputs, fmt.Sprintf("delete %s;", accessor))
 			}
 		} else {
 			// Simple state decrement

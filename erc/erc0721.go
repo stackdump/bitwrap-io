@@ -20,11 +20,18 @@ func NewERC0721(name, symbol string) *ERC0721 {
 	schema.AddState(metamodel.State{ID: "operators", Type: "map[address]map[address]bool"})
 	schema.AddState(metamodel.State{ID: "balances", Type: "map[address]uint256"})
 
-	schema.AddAction(metamodel.Action{ID: "transferFrom", Guard: "owners[tokenId] == from && (caller == from || approved[tokenId] == caller || operators[from][caller])", EventID: "Transfer"})
-	schema.AddAction(metamodel.Action{ID: "approve", Guard: "owners[tokenId] == caller || operators[owners[tokenId]][caller]", EventID: "Approval"})
-	schema.AddAction(metamodel.Action{ID: "setApprovalForAll", EventID: "ApprovalForAll"})
-	schema.AddAction(metamodel.Action{ID: "mint", Guard: "owners[tokenId] == address(0)", EventID: "Mint"})
-	schema.AddAction(metamodel.Action{ID: "burn", Guard: "owners[tokenId] == caller || approved[tokenId] == caller || operators[owners[tokenId]][caller]", EventID: "Burn"})
+	// EIP-721 transferFrom "Throws if _to is the zero address".
+	schema.AddAction(metamodel.Action{ID: "transferFrom", Guard: "owners[tokenId] == from && to != address(0) && (caller == from || approved[tokenId] == caller || operators[from][caller])", EventID: "Transfer"})
+	// OpenZeppelin 4.x ERC721.approve: "approval to current owner" reverts.
+	schema.AddAction(metamodel.Action{ID: "approve", Guard: "(owners[tokenId] == caller || operators[owners[tokenId]][caller]) && to != owners[tokenId]", EventID: "Approval"})
+	// The owner is the caller, never a parameter (EIP-721: "all of
+	// msg.sender's assets"); address(0) is no operator (OpenZeppelin
+	// ERC721InvalidOperator).
+	schema.AddAction(metamodel.Action{ID: "setApprovalForAll", Guard: "operator != address(0)", EventID: "ApprovalForAll"})
+	schema.AddAction(metamodel.Action{ID: "mint", Guard: "owners[tokenId] == address(0) && to != address(0)", EventID: "Mint"})
+	// from must own the token, or burn would charge the balance of an address
+	// that does not hold it.
+	schema.AddAction(metamodel.Action{ID: "burn", Guard: "owners[tokenId] == from && (owners[tokenId] == caller || approved[tokenId] == caller || operators[owners[tokenId]][caller])", EventID: "Burn"})
 
 	schema.AddArc(metamodel.Arc{Source: "owners", Target: "transferFrom", Keys: []string{"tokenId"}})
 	schema.AddArc(metamodel.Arc{Source: "transferFrom", Target: "owners", Keys: []string{"tokenId"}, Value: "to"})
@@ -32,10 +39,11 @@ func NewERC0721(name, symbol string) *ERC0721 {
 	schema.AddArc(metamodel.Arc{Source: "balances", Target: "transferFrom", Keys: []string{"from"}, Value: "1"})
 	schema.AddArc(metamodel.Arc{Source: "transferFrom", Target: "balances", Keys: []string{"to"}, Value: "1"})
 	schema.AddArc(metamodel.Arc{Source: "approve", Target: "approved", Keys: []string{"tokenId"}, Value: "to"})
-	schema.AddArc(metamodel.Arc{Source: "setApprovalForAll", Target: "operators", Keys: []string{"owner", "operator"}, Value: "isApproved"})
+	schema.AddArc(metamodel.Arc{Source: "setApprovalForAll", Target: "operators", Keys: []string{"caller", "operator"}, Value: "isApproved"})
 	schema.AddArc(metamodel.Arc{Source: "mint", Target: "owners", Keys: []string{"tokenId"}, Value: "to"})
 	schema.AddArc(metamodel.Arc{Source: "mint", Target: "balances", Keys: []string{"to"}, Value: "1"})
 	schema.AddArc(metamodel.Arc{Source: "owners", Target: "burn", Keys: []string{"tokenId"}})
+	schema.AddArc(metamodel.Arc{Source: "approved", Target: "burn", Keys: []string{"tokenId"}}) // clears approval (OpenZeppelin ERC721._update)
 	schema.AddArc(metamodel.Arc{Source: "balances", Target: "burn", Keys: []string{"from"}, Value: "1"})
 
 	schema.AddEvent(metamodel.Event{ID: "Transfer", Signature: "Transfer(uint256,uint256,address,address,uint256)", Topic: "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef", Parameters: []metamodel.EventParameter{{Name: "epoch", Type: "uint256"}, {Name: "seq", Type: "uint256"}, {Name: "from", Type: "address", Indexed: true}, {Name: "to", Type: "address", Indexed: true}, {Name: "tokenId", Type: "uint256", Indexed: true}}})
