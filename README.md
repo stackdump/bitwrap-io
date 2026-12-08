@@ -3,9 +3,10 @@
 [![CI](https://github.com/stackdump/bitwrap-io/actions/workflows/ci.yml/badge.svg)](https://github.com/stackdump/bitwrap-io/actions/workflows/ci.yml)
 [![jsDelivr](https://data.jsdelivr.com/v1/package/gh/stackdump/bitwrap-io/badge)](https://www.jsdelivr.com/package/gh/stackdump/bitwrap-io)
 
-> **Not currently live-hosted.** bitwrap.io now redirects to
-> [beats.bitwrap.io](https://beats.bitwrap.io). This project is not in active
-> development; the code below still builds and runs locally.
+> **Not currently live-hosted.** bitwrap.io is now a landing page for music
+> apps; the music work continues in [BeatScript](https://beatscript.app). This
+> project is not in active development; the code below still builds and runs
+> locally.
 
 **Anonymous on-chain voting with ZK proofs.**
 

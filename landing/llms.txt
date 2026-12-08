@@ -9,10 +9,9 @@ This page is the index. Each app below serves its own llms.txt with the details.
 
 ## Apps
 
-- [beats](https://beats.bitwrap.io/): browser beat sequencer whose arrangement is a Petri net.
-  Generate a track by genre and seed, perform macros live, share a content-addressed render.
-  Docs: [llms.txt](https://beats.bitwrap.io/llms.txt), [llms-full.txt](https://beats.bitwrap.io/llms-full.txt).
-  MCP (Streamable HTTP, no auth): https://beats.bitwrap.io/mcp (generate_share, get_render_status, get_song, list_genres).
+- [BeatScript](https://beatscript.app/): a small, deterministic language for writing whole music
+  tracks as text. The same program always has the same CID and the same audio; its engine is djrust.
+  Docs: [llms.txt](https://beatscript.app/llms.txt).
 - [ontology](https://ontology.bitwrap.io/): the music-genre vocabulary the generator works from
   (genres with tempo, scale, groove, Euclidean rhythms, instruments, chord progressions; song
   structures; engine concepts linked to the pflow ontology). CC0 1.0.

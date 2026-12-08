@@ -225,5 +225,5 @@ suite. Polls, votes and events are stored on the filesystem under `-data`.
   model you can run and check; MCP server at https://sim.pflow.xyz/mcp
   (`sim_*` tools). https://sim.pflow.xyz/llms.txt
 - https://book.pflow.xyz — the book on modeling with Petri nets
-- https://beats.bitwrap.io — Petri-net beat sequencer built on the same stack
+- https://beatscript.app — BeatScript, a deterministic language for writing whole music tracks as text
 - https://blog.stackdump.com — writing on Petri nets, ZK and systems

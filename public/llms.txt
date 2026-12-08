@@ -70,7 +70,8 @@ circuits + witness builders that agree byte-for-byte.
 
 - [pflow.xyz](https://pflow.xyz): canonical Petri net editor + ODE/simulation
   library; source of the shared browser modules
-- [beats.bitwrap.io](https://beats.bitwrap.io): Petri-net beat sequencer
+- [beatscript.app](https://beatscript.app): BeatScript, a deterministic language for
+  writing whole music tracks as text
 - [blog.stackdump.com](https://blog.stackdump.com): writing on Petri nets and
   systems
 - [jsDelivr mirror](https://cdn.jsdelivr.net/gh/stackdump/bitwrap-io@latest/public/mimc.js):
