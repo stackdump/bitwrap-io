@@ -20,7 +20,7 @@ and the new object records its parent CIDs. There is a public feed and a page
 per track that shows its license and fork tree, plus an MCP endpoint. The code
 stays open source; the value is the network of people and their discoveries
 (6506). Identity and storage sit on the private Rust ledger (6503). The genre
-vocabulary comes from ontology.bitwrap.io (6505). djrust is the public MIT
+vocabulary comes from beatscript.app/ontology (6505). djrust is the public MIT
 engine (6502).
 
 ### Licensing
@@ -44,7 +44,7 @@ Most of the plumbing is in place. That is why this is a small idea.
 | Public stateless MCP | beats.bitwrap.io `/mcp`: `generate_share`, `list_genres`, `get_song`, `get_render_status` | live, but on beats, not bitwrap.io |
 | Per-share page | `internal/share/share_page.go` | live, no license, no fork tree |
 | Stems for remixers | composition schema `stems` | live in the render worker |
-| Genre ontology | ontology.bitwrap.io (Bitwrap Ontology MCP) | live |
+| Genre ontology | beatscript.app/ontology (MCP at beatscript.app/ontology/mcp) | live |
 | Track license field | djrust-vevr-se `feat/track-license` | in progress |
 | Identity ledger | bitwrap-storage-vevr-se | decided, private |
 

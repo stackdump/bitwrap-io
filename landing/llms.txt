@@ -12,11 +12,11 @@ This page is the index. Each app below serves its own llms.txt with the details.
 - [BeatScript](https://beatscript.app/): a small, deterministic language for writing whole music
   tracks as text. The same program always has the same CID and the same audio; its engine is djrust.
   Docs: [llms.txt](https://beatscript.app/llms.txt).
-- [ontology](https://ontology.bitwrap.io/): the music-genre vocabulary the generator works from
+- [ontology](https://beatscript.app/ontology/): the music-genre vocabulary the generator works from
   (genres with tempo, scale, groove, Euclidean rhythms, instruments, chord progressions; song
   structures; engine concepts linked to the pflow ontology). CC0 1.0.
-  Docs: [llms.txt](https://ontology.bitwrap.io/llms.txt). SPARQL: https://ontology.bitwrap.io/sparql.
-  MCP (Streamable HTTP, no auth, read-only): https://ontology.bitwrap.io/mcp.
+  Docs: [llms.txt](https://beatscript.app/llms.txt). SPARQL: https://beatscript.app/ontology/sparql.
+  MCP (Streamable HTTP, no auth, read-only): https://beatscript.app/ontology/mcp.
 - [dj](https://dj.bitwrap.io/): read-only listing of auto-generated and performed DJ sets, CC BY 4.0.
 - [windwheel](https://windwheel.bitwrap.io/): a linear tonewheel toy. A magnet moving through a
   patterned coil induces an EMF that plays the winding; draw turns on a hoop, type a note
